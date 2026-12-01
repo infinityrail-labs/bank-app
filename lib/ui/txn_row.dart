@@ -1,3 +1,5 @@
+// One line in a list of transactions: an icon, what happened, when, and the amount.
+
 import 'package:flutter/material.dart';
 
 import '../api/bank_api.dart';

@@ -1,3 +1,5 @@
+// The sign-in and sign-up screen, with the extra step for the one-time code.
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

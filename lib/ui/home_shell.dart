@@ -1,3 +1,5 @@
+// The frame around the signed-in app: the top bar, the menu (side rail or bottom bar) and which page shows.
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';

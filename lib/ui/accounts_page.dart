@@ -1,3 +1,5 @@
+// One account: its card on top, and below it every transaction, grouped by day.
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

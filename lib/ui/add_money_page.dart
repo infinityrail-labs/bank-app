@@ -1,3 +1,5 @@
+// "Add money": type an amount, get a UPI QR code, pay from any UPI app, and watch it arrive.
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';

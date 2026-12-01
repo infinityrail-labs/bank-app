@@ -1,3 +1,5 @@
+// Small helpers every screen shares: error pop-ups, page spacing, the sign-out question.
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

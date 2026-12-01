@@ -1,3 +1,5 @@
+// Remembers whether you chose light, dark, or "follow my phone".
+
 import 'package:flutter/material.dart';
 
 import '../storage/stores.dart';

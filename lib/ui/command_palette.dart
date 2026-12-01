@@ -1,3 +1,5 @@
+// The Ctrl+K "jump to anything" box.
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';

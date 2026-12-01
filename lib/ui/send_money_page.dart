@@ -1,3 +1,5 @@
+// "Send money": choose from and to, type an amount, confirm, and enter the MPIN if one is set.
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -46,6 +48,12 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
     return null;
   }
 
+  /// What happens when "Send" is pressed, in plain words:
+  ///   1. Ask "Send money?" with the amount, so nothing goes by accident.
+  ///   2. If the person has set an MPIN, ask for it.
+  ///   3. Send the request to the bank with a unique key. If the connection drops and the person presses Send
+  ///      again, the SAME key is used, so the bank knows it is a retry and the money moves only once.
+  ///   4. Show "Sent", or the bank's own explanation if it said no.
   Future<void> _send(AppState state, Account from, String toId) async {
     final minor = parseMajor(_amount.text, from.digits)!;
     final confirmed = await showDialog<bool>(

@@ -103,8 +103,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Step one of signing in. Returns null when signed in, or a challenge token when a one-time code is needed
-  /// (finish with [completeTwoFactor]).
+  /// Step one of signing in, in plain words:
+  ///   - Send the email and password to the bank.
+  ///   - If the bank says "now type your 6-digit code", return a ticket (the challenge token). The sign-in screen
+  ///     then asks for the code and calls [completeTwoFactor] with that ticket.
+  ///   - Otherwise the bank has given us a session token: keep it safe and load the person's accounts.
+  /// Returns null when fully signed in, or the ticket when a code is still needed.
   Future<String?> signIn(String emailAddress, String password) async {
     final step = await api.loginStep(emailAddress, password);
     email = emailAddress.trim().toLowerCase();

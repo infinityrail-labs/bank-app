@@ -1,3 +1,5 @@
+// The Home screen: your balance, your cards, quick buttons, and recent activity.
+
 import 'package:flutter/material.dart' hide Flow;
 import 'package:provider/provider.dart';
 import '../api/bank_api.dart';

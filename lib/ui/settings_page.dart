@@ -1,3 +1,5 @@
+// Settings: who you are, light or dark, security options, and which bank server the app talks to.
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
