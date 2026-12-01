@@ -54,6 +54,9 @@ See `docs/CUSTOMER_SECURITY.md` in bank-platform for the API and the limits.
 screens split into folders: `ui/aurora/` (backdrop, cards, charts, navigation), `ui/dashboard/` (Home pieces),
 `ui/security/` (lock screen, MPIN and two-factor dialogs). Run `dart format lib test` before committing.
 
+## Learn the code
+The developer handbook (`developer/04-app-walkthrough.md`) and the customer tutorial (`guides/tutorial-customer.md`) are in the **bank-docs** repo.
+
 ## Safe by design
 - The sign-in token is kept in the platform's secure storage (Keychain, Keystore, encrypted storage), never in
   plain preferences or logs. Signing out works even with no connection.
