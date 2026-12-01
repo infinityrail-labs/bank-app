@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'api/bank_api.dart';
+import 'state/app_state.dart';
+import 'storage/stores.dart';
+import 'theme/app_theme.dart';
+import 'theme/theme_controller.dart';
+import 'ui/home_shell.dart';
+import 'ui/login_screen.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  final settings = PrefsSettingsStore();
+  final state = AppState(api: BankApi(baseUrl: defaultBaseUrl()), tokens: SecureTokenStore(), settings: settings)..boot();
+  runApp(BankApp(state: state, themeController: ThemeController(settings)..load()));
+}
+
+class BankApp extends StatelessWidget {
+  BankApp({super.key, required this.state, ThemeController? themeController}) : themeController = themeController ?? ThemeController(state.settings);
+
+  final AppState state;
+  final ThemeController themeController;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AppState>.value(value: state),
+        ChangeNotifierProvider<ThemeController>.value(value: themeController),
+      ],
+      child: Consumer<ThemeController>(
+        builder: (context, theme, _) => MaterialApp(
+          title: 'Bank',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          themeMode: theme.mode,
+          home: const _Root(),
+        ),
+      ),
+    );
+  }
+}
+
+/// Chooses what to show: a loading screen, sign-in, or the app.
+class _Root extends StatelessWidget {
+  const _Root();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    if (state.booting) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    return state.signedIn ? const HomeShell() : const LoginScreen();
+  }
+}

@@ -1,0 +1,245 @@
+/// Talks to the bank backend over HTTPS. Every screen goes through this one class, so there is one
+/// place that knows the addresses, the headers, and how errors are turned into messages.
+library;
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:http/http.dart' as http;
+
+import 'money.dart';
+
+/// The server (or the network) said no. [message] is safe to show to the customer.
+class ApiException implements Exception {
+  ApiException(this.status, this.message);
+
+  /// HTTP status, or 0 when the server could not be reached at all.
+  final int status;
+  final String message;
+
+  bool get isLoggedOut => status == 401;
+
+  @override
+  String toString() => message;
+}
+
+class Account {
+  Account({
+    required this.id,
+    required this.owner,
+    required this.currency,
+    required this.digits,
+    required this.balanceMinor,
+    required this.status,
+    this.frozenReason,
+  });
+
+  factory Account.fromJson(Map<String, dynamic> j) => Account(
+        id: j['id'] as String,
+        owner: j['owner'] as String,
+        currency: j['currency'] as String,
+        digits: (j['minor_unit_digits'] as num).toInt(),
+        balanceMinor: (j['balance_minor'] as num).toInt(),
+        status: (j['status'] as String?) ?? 'active',
+        frozenReason: j['frozen_reason'] as String?,
+      );
+
+  final String id;
+  final String owner;
+  final String currency;
+  final int digits;
+  final int balanceMinor;
+  final String status;
+  final String? frozenReason;
+
+  bool get isFrozen => status == 'frozen';
+  bool get isClosed => status == 'closed';
+  String get balanceText => formatMinor(balanceMinor, digits, currency: currency);
+}
+
+class Txn {
+  Txn({required this.id, required this.kind, required this.amountMinor, required this.balanceAfterMinor, required this.createdAt});
+
+  factory Txn.fromJson(Map<String, dynamic> j) => Txn(
+        id: j['id'] as String,
+        kind: j['kind'] as String,
+        amountMinor: (j['amount_minor'] as num).toInt(),
+        balanceAfterMinor: (j['balance_after_minor'] as num).toInt(),
+        createdAt: DateTime.fromMillisecondsSinceEpoch((j['created_at'] as num).toInt() * 1000),
+      );
+
+  final String id;
+  final String kind;
+  final int amountMinor;
+  final int balanceAfterMinor;
+  final DateTime createdAt;
+
+  static const _credits = {
+    'deposit', 'transfer_in', 'collection', 'payout_reversal', 'refund_reversal',
+    'fee_reversal', 'chargeback_reversal', 'fee_income',
+  };
+
+  /// Money that came in (shown green, with a plus).
+  bool get isCredit => _credits.contains(kind);
+
+  String get label => switch (kind) {
+        'deposit' => 'Money added',
+        'withdrawal' => 'Withdrawal',
+        'transfer_in' => 'Received',
+        'transfer_out' => 'Sent',
+        'payout' => 'Payout',
+        'payout_reversal' => 'Payout returned',
+        'collection' => 'Payment received',
+        'fee' => 'Fee',
+        'fee_reversal' => 'Fee returned',
+        'refund' => 'Refund',
+        'chargeback' => 'Held for a dispute',
+        'chargeback_reversal' => 'Dispute released',
+        'recovery' => 'Recovered by the bank',
+        _ => kind.replaceAll('_', ' '),
+      };
+}
+
+class StatementPage {
+  StatementPage(this.transactions, this.nextBefore);
+
+  final List<Txn> transactions;
+
+  /// Pass to the next call as `before` to read older entries. Null on the last page.
+  final int? nextBefore;
+}
+
+class UpiSession {
+  UpiSession({required this.id, required this.amountMinor, required this.upiUri, required this.status, required this.expiresAt, required this.paidLate});
+
+  factory UpiSession.fromJson(Map<String, dynamic> j) => UpiSession(
+        id: j['id'] as String,
+        amountMinor: (j['amount_minor'] as num).toInt(),
+        upiUri: j['upi_uri'] as String,
+        status: j['status'] as String,
+        expiresAt: DateTime.fromMillisecondsSinceEpoch((j['expires_at'] as num).toInt() * 1000),
+        paidLate: (j['paid_late'] as bool?) ?? false,
+      );
+
+  final String id;
+  final int amountMinor;
+  final String upiUri;
+
+  /// pending, paid or expired
+  final String status;
+  final DateTime expiresAt;
+  final bool paidLate;
+}
+
+class TransferResult {
+  TransferResult({required this.debitedMinor, required this.creditedMinor, required this.fromCurrency, required this.toCurrency});
+
+  factory TransferResult.fromJson(Map<String, dynamic> j) => TransferResult(
+        debitedMinor: (j['debited_minor'] as num).toInt(),
+        creditedMinor: (j['credited_minor'] as num).toInt(),
+        fromCurrency: j['from_currency'] as String,
+        toCurrency: j['to_currency'] as String,
+      );
+
+  final int debitedMinor;
+  final int creditedMinor;
+  final String fromCurrency;
+  final String toCurrency;
+}
+
+class BankApi {
+  BankApi({required this.baseUrl, http.Client? client, this.token, this.timeout = const Duration(seconds: 20)})
+      : _http = client ?? http.Client();
+
+  String baseUrl;
+  String? token;
+  final Duration timeout;
+  final http.Client _http;
+  final Random _random = Random.secure();
+
+  String newKey() => newIdempotencyKey(_random.nextInt);
+
+  Uri _uri(String path) => Uri.parse('${baseUrl.replaceAll(RegExp(r'/+$'), '')}$path');
+
+  Future<dynamic> _call(String method, String path, {Object? body, Map<String, String>? headers}) async {
+    final request = http.Request(method, _uri(path));
+    request.headers['Content-Type'] = 'application/json';
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    if (headers != null) request.headers.addAll(headers);
+    if (body != null) request.body = jsonEncode(body);
+
+    http.Response response;
+    try {
+      response = await http.Response.fromStream(await _http.send(request).timeout(timeout));
+    } on TimeoutException {
+      throw ApiException(0, 'The bank did not answer in time. Check your connection and try again.');
+    } on Object {
+      throw ApiException(0, 'Could not reach the bank. Check your connection and try again.');
+    }
+
+    dynamic data;
+    try {
+      data = response.body.isEmpty ? null : jsonDecode(response.body);
+    } on FormatException {
+      data = null;
+    }
+    if (response.statusCode >= 200 && response.statusCode < 300) return data;
+    final serverMessage = data is Map ? data['error'] as String? : null;
+    throw ApiException(response.statusCode, _friendly(response.statusCode, serverMessage));
+  }
+
+  /// The server's explanations are already written for people. We only fill gaps.
+  static String _friendly(int status, String? serverMessage) {
+    if (serverMessage != null && serverMessage.isNotEmpty && status < 500) return _capitalize(serverMessage);
+    return switch (status) {
+      401 => 'Please sign in again.',
+      429 => 'Too many attempts. Please wait a moment.',
+      >= 500 => 'The bank is having trouble. Nothing was changed. Please try again soon.',
+      _ => 'Something went wrong (code $status).',
+    };
+  }
+
+  static String _capitalize(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
+  // ---- sign in ----
+
+  Future<void> register(String email, String password) => _call('POST', '/auth/register', body: {'email': email, 'password': password});
+
+  /// Returns the session token. The app keeps it in secure storage.
+  Future<String> login(String email, String password) async {
+    final data = await _call('POST', '/auth/login', body: {'email': email, 'password': password}) as Map<String, dynamic>;
+    return data['token'] as String;
+  }
+
+  Future<void> logout() => _call('POST', '/auth/logout', body: <String, dynamic>{});
+
+  Future<String> myEmail() async => ((await _call('GET', '/me')) as Map<String, dynamic>)['email'] as String;
+
+  // ---- accounts ----
+
+  Future<List<Account>> accounts() async =>
+      ((await _call('GET', '/accounts')) as List).cast<Map<String, dynamic>>().map(Account.fromJson).toList();
+
+  Future<Account> openAccount(String name, String currency) async =>
+      Account.fromJson(await _call('POST', '/accounts', body: {'owner': name, 'currency': currency}) as Map<String, dynamic>);
+
+  Future<StatementPage> statement(String accountId, {int limit = 30, int? before}) async {
+    final query = '?limit=$limit${before == null ? '' : '&before=$before'}';
+    final data = await _call('GET', '/accounts/$accountId/transactions$query') as Map<String, dynamic>;
+    final list = (data['transactions'] as List).cast<Map<String, dynamic>>().map(Txn.fromJson).toList();
+    return StatementPage(list, (data['next_before'] as num?)?.toInt());
+  }
+
+  // ---- moving money ----
+
+  /// [idempotencyKey]: keep the SAME key when retrying after a bad connection, so the money moves once.
+  Future<TransferResult> transfer({required String from, required String to, required int amountMinor, required String idempotencyKey}) async =>
+      TransferResult.fromJson(await _call('POST', '/transfers',
+          body: {'from': from, 'to': to, 'amount_minor': amountMinor, 'idempotency_key': idempotencyKey}) as Map<String, dynamic>);
+
+  Future<UpiSession> createUpiSession(String accountId, int amountMinor) async => UpiSession.fromJson(
+      await _call('POST', '/upi/sessions', body: {'account_id': accountId, 'amount_minor': amountMinor}) as Map<String, dynamic>);
+
+  Future<UpiSession> upiSession(String id) async => UpiSession.fromJson(await _call('GET', '/upi/sessions/$id') as Map<String, dynamic>);
+}
