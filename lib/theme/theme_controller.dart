@@ -21,9 +21,14 @@ class ThemeController extends ChangeNotifier {
   Future<void> set(ThemeMode value) async {
     mode = value;
     notifyListeners();
-    await _store.setThemeMode(switch (value) { ThemeMode.light => 'light', ThemeMode.dark => 'dark', ThemeMode.system => 'system' });
+    await _store.setThemeMode(switch (value) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system'
+    });
   }
 
   /// One tap flips between light and dark, whatever the device currently shows.
-  Future<void> toggle(Brightness current) => set(current == Brightness.dark ? ThemeMode.light : ThemeMode.dark);
+  Future<void> toggle(Brightness current) =>
+      set(current == Brightness.dark ? ThemeMode.light : ThemeMode.dark);
 }

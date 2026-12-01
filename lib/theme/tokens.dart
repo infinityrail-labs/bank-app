@@ -79,14 +79,32 @@ abstract final class Rad {
 /// Soft shadows in the style of Tailwind's `shadow-sm`, `shadow-md` and `shadow-lg` (also close to
 /// Material UI's elevation 1, 4 and 8).
 abstract final class Elev {
-  static const sm = [BoxShadow(color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1))];
+  static const sm = [
+    BoxShadow(color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1))
+  ];
   static const md = [
-    BoxShadow(color: Color(0x1A000000), blurRadius: 6, spreadRadius: -1, offset: Offset(0, 4)),
-    BoxShadow(color: Color(0x1A000000), blurRadius: 4, spreadRadius: -2, offset: Offset(0, 2)),
+    BoxShadow(
+        color: Color(0x1A000000),
+        blurRadius: 6,
+        spreadRadius: -1,
+        offset: Offset(0, 4)),
+    BoxShadow(
+        color: Color(0x1A000000),
+        blurRadius: 4,
+        spreadRadius: -2,
+        offset: Offset(0, 2)),
   ];
   static const lg = [
-    BoxShadow(color: Color(0x1A000000), blurRadius: 15, spreadRadius: -3, offset: Offset(0, 10)),
-    BoxShadow(color: Color(0x1A000000), blurRadius: 6, spreadRadius: -4, offset: Offset(0, 4)),
+    BoxShadow(
+        color: Color(0x1A000000),
+        blurRadius: 15,
+        spreadRadius: -3,
+        offset: Offset(0, 10)),
+    BoxShadow(
+        color: Color(0x1A000000),
+        blurRadius: 6,
+        spreadRadius: -4,
+        offset: Offset(0, 4)),
   ];
 }
 
@@ -99,8 +117,11 @@ abstract final class Bp {
 /// WCAG contrast ratio between two colours (4.5 or more is "AA" for normal text).
 double contrastRatio(Color a, Color b) {
   double lum(Color c) {
-    double channel(double v) => v <= 0.03928 ? v / 12.92 : _pow((v + 0.055) / 1.055, 2.4);
-    return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
+    double channel(double v) =>
+        v <= 0.03928 ? v / 12.92 : _pow((v + 0.055) / 1.055, 2.4);
+    return 0.2126 * channel(c.r) +
+        0.7152 * channel(c.g) +
+        0.0722 * channel(c.b);
   }
 
   final l1 = lum(a);
@@ -150,7 +171,10 @@ abstract final class Aurora {
   static const nightRaised = Color(0xFF0E1530);
 
   /// The signature gradient: teal into violet into fuchsia.
-  static const signature = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [teal, violet, fuchsia]);
+  static const signature = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [teal, violet, fuchsia]);
 
   /// Money in is teal, money out is violet-pink, so charts read the same everywhere.
   static const moneyIn = teal;

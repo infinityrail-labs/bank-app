@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('formatMinor', () {
-    test('uses Indian digit grouping for rupees and international grouping otherwise', () {
+    test(
+        'uses Indian digit grouping for rupees and international grouping otherwise',
+        () {
       expect(formatMinor(12345678, 2, currency: 'INR'), '1,23,456.78 INR');
       expect(formatMinor(100000000, 2, currency: 'INR'), '10,00,000.00 INR');
       expect(formatMinor(12345678, 2, currency: 'USD'), '123,456.78 USD');
@@ -18,7 +20,9 @@ void main() {
       expect(formatMinor(1234, 3, currency: 'KWD'), '1.234 KWD');
       expect(formatMinor(999, 2), '9.99');
       expect(formatMinor(100000, 2, currency: 'INR'), '1,000.00 INR');
-      expect(formatMinor(12345678, 2, currency: 'INR', showCurrency: false), '1,23,456.78', reason: 'grouping follows the currency, the code is optional');
+      expect(formatMinor(12345678, 2, currency: 'INR', showCurrency: false),
+          '1,23,456.78',
+          reason: 'grouping follows the currency, the code is optional');
     });
   });
 
@@ -31,12 +35,28 @@ void main() {
       expect(parseMajor(' 1,250.00 ', 2), 125000);
       expect(parseMajor('500', 0), 500);
       expect(parseMajor('1.234', 3), 1234);
-      expect(parseMajor('0.10', 2), 10); // would be 9.99999... with floating point
+      expect(
+          parseMajor('0.10', 2), 10); // would be 9.99999... with floating point
       expect(parseMajor('19.99', 2), 1999);
     });
 
     test('refuses anything that is not a plain positive amount', () {
-      for (final bad in ['', ' ', '.', '-5', '+5', '1e3', 'abc', '1.234', '0', '0.00', '5.', '1..2', '12345678901234567', '१२३']) {
+      for (final bad in [
+        '',
+        ' ',
+        '.',
+        '-5',
+        '+5',
+        '1e3',
+        'abc',
+        '1.234',
+        '0',
+        '0.00',
+        '5.',
+        '1..2',
+        '12345678901234567',
+        '१२३'
+      ]) {
         expect(parseMajor(bad, 2), isNull, reason: 'input "$bad"');
       }
       expect(parseMajor('1.5', 0), isNull, reason: 'yen has no decimals');
@@ -52,7 +72,8 @@ void main() {
 
     final a = newIdempotencyKey(next);
     final b = newIdempotencyKey(next);
-    final shape = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
+    final shape = RegExp(
+        r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
     expect(a, matches(shape));
     expect(b, matches(shape));
     expect(a, isNot(b));

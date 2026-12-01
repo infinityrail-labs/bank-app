@@ -5,12 +5,14 @@ library;
 /// 1234567 paise -> "12,345.67". INR uses Indian digit grouping (1,23,456.00).
 /// With [showCurrency] false the code is used only to choose the grouping, so a statement line and a
 /// balance in the same account always group digits the same way.
-String formatMinor(int minor, int digits, {String? currency, bool showCurrency = true}) {
+String formatMinor(int minor, int digits,
+    {String? currency, bool showCurrency = true}) {
   final negative = minor < 0;
   final abs = minor.abs();
   final scale = _pow10(digits);
   final whole = (abs ~/ scale).toString();
-  final fraction = digits == 0 ? '' : '.${(abs % scale).toString().padLeft(digits, '0')}';
+  final fraction =
+      digits == 0 ? '' : '.${(abs % scale).toString().padLeft(digits, '0')}';
   final text = '${_group(whole, indian: currency == 'INR')}$fraction';
   return '${negative ? '-' : ''}$text${currency == null || !showCurrency ? '' : ' $currency'}';
 }
@@ -24,9 +26,12 @@ int? parseMajor(String input, int digits) {
   final whole = match.group(1)!;
   final fraction = match.group(2) ?? '';
   if (fraction.length > digits) return null;
-  if (whole.length > 15) return null; // far beyond any real amount, and safe for a 64-bit integer
+  if (whole.length > 15) {
+    return null; // far beyond any real amount, and safe for a 64-bit integer
+  }
   final padded = fraction.padRight(digits, '0');
-  final value = int.parse(whole) * _pow10(digits) + (padded.isEmpty ? 0 : int.parse(padded));
+  final value = int.parse(whole) * _pow10(digits) +
+      (padded.isEmpty ? 0 : int.parse(padded));
   return value > 0 ? value : null;
 }
 

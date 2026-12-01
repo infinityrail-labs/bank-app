@@ -16,7 +16,9 @@ const String _configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
 String defaultBaseUrl() {
   if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
   // The Android emulator reaches the computer it runs on at 10.0.2.2, not at localhost.
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:8080';
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    return 'http://10.0.2.2:8080';
+  }
   return 'http://localhost:8080';
 }
 
@@ -66,6 +68,7 @@ class AppState extends ChangeNotifier {
     history = loaded;
     notifyListeners();
   }
+
   String get baseUrl => api.baseUrl;
 
   /// Called once at start: restore the server address and the saved session, if any.
@@ -78,11 +81,15 @@ class AppState extends ChangeNotifier {
         email = await api.myEmail();
         accounts = await api.accounts();
         unawaited(loadHistory());
+        await loadSecurity();
+        locked = security?.mpinSet ??
+            false; // a saved session still needs the MPIN to open the app
       } on ApiException catch (e) {
         if (e.isLoggedOut) {
           await _forget();
         } else {
-          loadError = e.message; // keep the session: the bank may just be unreachable right now
+          loadError = e
+              .message; // keep the session: the bank may just be unreachable right now
         }
       }
     }
@@ -96,14 +103,64 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> signIn(String emailAddress, String password) async {
-    api.token = await api.login(emailAddress, password);
-    await tokens.write(api.token!);
+  /// Step one of signing in. Returns null when signed in, or a challenge token when a one-time code is needed
+  /// (finish with [completeTwoFactor]).
+  Future<String?> signIn(String emailAddress, String password) async {
+    final step = await api.loginStep(emailAddress, password);
     email = emailAddress.trim().toLowerCase();
+    if (step.needsCode) return step.mfaToken;
+    await _startSession(step.token!);
+    return null;
+  }
+
+  Future<void> completeTwoFactor(String mfaToken, String code) async =>
+      _startSession(await api.loginTwoFactor(mfaToken, code));
+
+  Future<void> _startSession(String token) async {
+    api.token = token;
+    await tokens.write(token);
     loadError = null;
+    locked = false;
     accounts = await api.accounts();
     notifyListeners();
     unawaited(loadHistory());
+    unawaited(loadSecurity());
+  }
+
+  /// Two-factor and MPIN status, shown in Settings and used to decide whether sending asks for the MPIN.
+  SecurityStatus? security;
+
+  /// True while the app is covered by the MPIN lock screen.
+  bool locked = false;
+
+  Future<void> loadSecurity() async {
+    try {
+      security = await api.securityStatus();
+    } on ApiException {
+      // ignore: Settings shows "unknown" and sending still works (the bank asks for the MPIN if it needs it)
+    }
+    notifyListeners();
+  }
+
+  /// Cover the app with the lock screen (when an MPIN is set). Called when the app goes to the background.
+  void lock() {
+    if (signedIn && (security?.mpinSet ?? false) && !locked) {
+      locked = true;
+      notifyListeners();
+    }
+  }
+
+  /// Wrong tries count at the bank (5 wrong locks it for 30 minutes). Throws [ApiException] on a wrong MPIN.
+  Future<void> unlock(String mpin) async {
+    await api.verifyMpin(mpin);
+    locked = false;
+    notifyListeners();
+  }
+
+  Future<void> signOutEverywhere() async {
+    await api.logoutEverywhere();
+    await _forget();
+    notifyListeners();
   }
 
   Future<void> registerAndSignIn(String emailAddress, String password) async {
@@ -126,6 +183,8 @@ class AppState extends ChangeNotifier {
     email = null;
     accounts = const [];
     history = const {};
+    security = null;
+    locked = false;
     await tokens.clear();
   }
 

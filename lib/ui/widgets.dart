@@ -25,7 +25,13 @@ enum Tone { success, warning, danger, info, neutral }
 /// The standard panel. Frosted glass over the aurora, or (with a [gradient]) a solid colourful card.
 /// Tappable when [onTap] is set.
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(Sp.x5), this.onTap, this.gradient, this.shadow = Elev.sm});
+  const AppCard(
+      {super.key,
+      required this.child,
+      this.padding = const EdgeInsets.all(Sp.x5),
+      this.onTap,
+      this.gradient,
+      this.shadow = Elev.sm});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -35,18 +41,28 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (gradient == null) return GlassCard(padding: padding, onTap: onTap, child: child);
+    if (gradient == null) {
+      return GlassCard(padding: padding, onTap: onTap, child: child);
+    }
     final radius = BorderRadius.circular(Rad.x2l);
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: radius, boxShadow: shadow, gradient: gradient),
-      child: Material(type: MaterialType.transparency, borderRadius: radius, child: InkWell(borderRadius: radius, onTap: onTap, child: Padding(padding: padding, child: child))),
+      decoration: BoxDecoration(
+          borderRadius: radius, boxShadow: shadow, gradient: gradient),
+      child: Material(
+          type: MaterialType.transparency,
+          borderRadius: radius,
+          child: InkWell(
+              borderRadius: radius,
+              onTap: onTap,
+              child: Padding(padding: padding, child: child))),
     );
   }
 }
 
 /// A small coloured pill, like a Material UI `Chip` (size small, tonal).
 class StatusChip extends StatelessWidget {
-  const StatusChip(this.label, {super.key, this.tone = Tone.neutral, this.icon});
+  const StatusChip(this.label,
+      {super.key, this.tone = Tone.neutral, this.icon});
 
   final String label;
   final Tone tone;
@@ -56,10 +72,15 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = toneColors(context, tone);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Sp.x2 + 2, vertical: Sp.x1),
-      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(999)),
+      padding:
+          const EdgeInsets.symmetric(horizontal: Sp.x2 + 2, vertical: Sp.x1),
+      decoration:
+          BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 14, color: c.fg), const SizedBox(width: Sp.x1)],
+        if (icon != null) ...[
+          Icon(icon, size: 14, color: c.fg),
+          const SizedBox(width: Sp.x1)
+        ],
         Text(label, style: context.text.labelMedium?.copyWith(color: c.fg)),
       ]),
     );
@@ -68,7 +89,8 @@ class StatusChip extends StatelessWidget {
 
 /// A round tinted icon, used in lists (arrow up for money out, arrow down for money in).
 class IconBadge extends StatelessWidget {
-  const IconBadge(this.icon, {super.key, this.tone = Tone.info, this.size = 40});
+  const IconBadge(this.icon,
+      {super.key, this.tone = Tone.info, this.size = 40});
 
   final IconData icon;
   final Tone tone;
@@ -88,7 +110,8 @@ class IconBadge extends StatelessWidget {
 
 /// Grey placeholder blocks that pulse while content loads (Material UI `Skeleton`).
 class Skeleton extends StatefulWidget {
-  const Skeleton({super.key, this.width, this.height = 16, this.radius = Rad.md});
+  const Skeleton(
+      {super.key, this.width, this.height = 16, this.radius = Rad.md});
 
   final double? width;
   final double height;
@@ -98,8 +121,11 @@ class Skeleton extends StatefulWidget {
   State<Skeleton> createState() => _SkeletonState();
 }
 
-class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat(reverse: true);
+class _SkeletonState extends State<Skeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1200))
+    ..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -116,7 +142,9 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
       builder: (_, __) => Container(
         width: widget.width,
         height: widget.height,
-        decoration: BoxDecoration(color: Color.lerp(base, peak, _controller.value), borderRadius: BorderRadius.circular(widget.radius)),
+        decoration: BoxDecoration(
+            color: Color.lerp(base, peak, _controller.value),
+            borderRadius: BorderRadius.circular(widget.radius)),
       ),
     );
   }
@@ -132,13 +160,15 @@ class AccountsSkeleton extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.only(bottom: Sp.x4),
             child: AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Skeleton(width: 120, height: 14),
-                SizedBox(height: Sp.x3),
-                Skeleton(width: 200, height: 32, radius: Rad.lg),
-                SizedBox(height: Sp.x4),
-                Skeleton(width: 90, height: 12),
-              ]),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Skeleton(width: 120, height: 14),
+                    SizedBox(height: Sp.x3),
+                    Skeleton(width: 200, height: 32, radius: Rad.lg),
+                    SizedBox(height: Sp.x4),
+                    Skeleton(width: 90, height: 12),
+                  ]),
             ),
           ),
       ]);
@@ -146,7 +176,12 @@ class AccountsSkeleton extends StatelessWidget {
 
 /// A friendly "nothing here yet" panel with an optional button.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.title, required this.message, this.action});
+  const EmptyState(
+      {super.key,
+      required this.icon,
+      required this.title,
+      required this.message,
+      this.action});
 
   final IconData icon;
   final String title;
@@ -155,13 +190,18 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: Sp.x12, horizontal: Sp.x6),
+        padding:
+            const EdgeInsets.symmetric(vertical: Sp.x12, horizontal: Sp.x6),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           IconBadge(icon, tone: Tone.neutral, size: 64),
           const SizedBox(height: Sp.x4),
-          Text(title, style: context.text.titleMedium, textAlign: TextAlign.center),
+          Text(title,
+              style: context.text.titleMedium, textAlign: TextAlign.center),
           const SizedBox(height: Sp.x1),
-          Text(message, style: context.text.bodyMedium?.copyWith(color: context.scheme.onSurfaceVariant), textAlign: TextAlign.center),
+          Text(message,
+              style: context.text.bodyMedium
+                  ?.copyWith(color: context.scheme.onSurfaceVariant),
+              textAlign: TextAlign.center),
           if (action != null) ...[const SizedBox(height: Sp.x5), action!],
         ]),
       );
@@ -179,9 +219,13 @@ class SectionHeader extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: Sp.x4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: context.text.titleLarge),
-              if (subtitle != null) Text(subtitle!, style: context.text.bodyMedium?.copyWith(color: context.scheme.onSurfaceVariant)),
+              if (subtitle != null)
+                Text(subtitle!,
+                    style: context.text.bodyMedium
+                        ?.copyWith(color: context.scheme.onSurfaceVariant)),
             ]),
           ),
           if (trailing != null) trailing!,
@@ -203,11 +247,20 @@ class Notice extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Sp.x3 + 2),
-      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(Rad.lg)),
+      decoration: BoxDecoration(
+          color: c.bg, borderRadius: BorderRadius.circular(Rad.lg)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon ?? (tone == Tone.danger ? Icons.error_outline : Icons.info_outline), size: 20, color: c.fg),
+        Icon(
+            icon ??
+                (tone == Tone.danger
+                    ? Icons.error_outline
+                    : Icons.info_outline),
+            size: 20,
+            color: c.fg),
         const SizedBox(width: Sp.x3),
-        Expanded(child: Text(message, style: context.text.bodyMedium?.copyWith(color: c.fg))),
+        Expanded(
+            child: Text(message,
+                style: context.text.bodyMedium?.copyWith(color: c.fg))),
       ]),
     );
   }
@@ -224,8 +277,12 @@ class KeyValueRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: Sp.x2),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 112, child: Text(label, style: context.text.bodySmall)),
-          Expanded(child: Text(value, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w500))),
+          SizedBox(
+              width: 112, child: Text(label, style: context.text.bodySmall)),
+          Expanded(
+              child: Text(value,
+                  style: context.text.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w500))),
         ]),
       );
 }
@@ -243,9 +300,16 @@ class LogoMark extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(size * 0.28),
           gradient: Aurora.signature,
-          boxShadow: const [BoxShadow(color: Color(0x667C3AED), blurRadius: 14, offset: Offset(0, 6), spreadRadius: -4)],
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x667C3AED),
+                blurRadius: 14,
+                offset: Offset(0, 6),
+                spreadRadius: -4)
+          ],
         ),
-        child: Icon(Icons.account_balance, size: size * 0.55, color: Colors.white),
+        child:
+            Icon(Icons.account_balance, size: size * 0.55, color: Colors.white),
       );
 }
 
@@ -258,11 +322,14 @@ class AvatarInitial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final letter = (email == null || email!.isEmpty) ? '?' : email![0].toUpperCase();
+    final letter =
+        (email == null || email!.isEmpty) ? '?' : email![0].toUpperCase();
     return CircleAvatar(
       radius: radius,
       backgroundColor: context.scheme.primaryContainer,
-      child: Text(letter, style: context.text.labelLarge?.copyWith(color: context.scheme.onPrimaryContainer)),
+      child: Text(letter,
+          style: context.text.labelLarge
+              ?.copyWith(color: context.scheme.onPrimaryContainer)),
     );
   }
 }
@@ -276,5 +343,6 @@ LinearGradient accountGradient(String currency) {
     'GBP' => [Tw.violet600, Tw.indigo900],
     _ => [Tw.slate700, Tw.slate900],
   };
-  return LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors);
+  return LinearGradient(
+      begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors);
 }

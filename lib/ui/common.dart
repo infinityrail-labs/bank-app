@@ -7,7 +7,9 @@ import '../theme/tokens.dart';
 
 /// Show an error from the bank in a way that fits the situation.
 void showApiError(BuildContext context, Object error) {
-  final message = error is ApiException ? error.message : 'Something went wrong. Please try again.';
+  final message = error is ApiException
+      ? error.message
+      : 'Something went wrong. Please try again.';
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
@@ -23,14 +25,32 @@ class Constrained extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
         alignment: Alignment.topCenter,
-        child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child),
+        child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth), child: child),
       );
 }
 
 /// Padding around scrolling page content, with the same gutters as Tailwind's `p-4 md:p-6`.
-EdgeInsets pagePadding(BuildContext context) => EdgeInsets.all(MediaQuery.sizeOf(context).width >= Bp.md ? Sp.x6 : Sp.x4);
+///
+/// On phones there is extra room at the bottom so the last item can scroll above the floating navigation bar.
+EdgeInsets pagePadding(BuildContext context) {
+  final wide = MediaQuery.sizeOf(context).width >= Bp.md;
+  return wide
+      ? const EdgeInsets.all(Sp.x6)
+      : const EdgeInsets.fromLTRB(Sp.x4, Sp.x4, Sp.x4, 112);
+}
 
-const supportedCurrencies = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD', 'JPY'];
+const supportedCurrencies = [
+  'INR',
+  'USD',
+  'EUR',
+  'GBP',
+  'AED',
+  'SGD',
+  'AUD',
+  'CAD',
+  'JPY'
+];
 
 /// Ask, then sign out. Used from the side bar and from Settings.
 Future<void> confirmSignOut(BuildContext context) async {
@@ -39,10 +59,15 @@ Future<void> confirmSignOut(BuildContext context) async {
     context: context,
     builder: (context) => AlertDialog(
       title: const Text('Sign out?'),
-      content: const Text('You will need to sign in again to see your accounts.'),
+      content:
+          const Text('You will need to sign in again to see your accounts.'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Sign out')),
+        TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel')),
+        FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sign out')),
       ],
     ),
   );

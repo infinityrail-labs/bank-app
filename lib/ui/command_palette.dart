@@ -15,7 +15,8 @@ class PaletteAction {
 
 /// A "jump to anything" box, opened with Ctrl+K (Cmd+K on a Mac) or the search pill. Type to filter,
 /// Enter runs the first match.
-Future<void> showCommandPalette(BuildContext context, List<PaletteAction> actions) {
+Future<void> showCommandPalette(
+    BuildContext context, List<PaletteAction> actions) {
   return showDialog<void>(
     context: context,
     barrierColor: Colors.black54,
@@ -44,7 +45,9 @@ class _PaletteState extends State<_Palette> {
   List<PaletteAction> get _matches {
     final q = _query.text.trim().toLowerCase();
     if (q.isEmpty) return widget.actions;
-    return widget.actions.where((a) => a.title.toLowerCase().contains(q)).toList();
+    return widget.actions
+        .where((a) => a.title.toLowerCase().contains(q))
+        .toList();
   }
 
   void _run(PaletteAction a) {
@@ -74,14 +77,19 @@ class _PaletteState extends State<_Palette> {
                 onSubmitted: (_) {
                   if (matches.isNotEmpty) _run(matches.first);
                 },
-                decoration: const InputDecoration(hintText: 'Type a command…', prefixIcon: Icon(Icons.search)),
+                decoration: const InputDecoration(
+                    hintText: 'Type a command…',
+                    prefixIcon: Icon(Icons.search)),
               ),
             ),
             const Divider(),
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 340),
               child: matches.isEmpty
-                  ? Padding(padding: const EdgeInsets.all(Sp.x6), child: Text('Nothing matches “${_query.text}”.', style: context.text.bodyMedium))
+                  ? Padding(
+                      padding: const EdgeInsets.all(Sp.x6),
+                      child: Text('Nothing matches “${_query.text}”.',
+                          style: context.text.bodyMedium))
                   : ListView(
                       shrinkWrap: true,
                       padding: const EdgeInsets.all(Sp.x2),
@@ -90,7 +98,9 @@ class _PaletteState extends State<_Palette> {
                           ListTile(
                             leading: Icon(a.icon),
                             title: Text(a.title),
-                            trailing: a.hint == null ? null : Text(a.hint!, style: context.text.bodySmall),
+                            trailing: a.hint == null
+                                ? null
+                                : Text(a.hint!, style: context.text.bodySmall),
                             onTap: () => _run(a),
                           ),
                       ],

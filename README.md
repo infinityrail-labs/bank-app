@@ -42,6 +42,18 @@ The app has its own identity, not a stock template. Everything is in `lib/theme/
 To change the look, edit the tokens (`Aurora` in `tokens.dart`) and `buildTheme`; screens use named widgets (`GlassCard`,
 `AccountCardFace`, `AppCard`, `StatusChip`, `Skeleton`, `EmptyState`, `Notice`) and never hard-code colours.
 
+## Security features
+- **Two-factor sign-in** with any authenticator app (Settings > Security). Ten one-time recovery codes are shown once.
+- **MPIN** (6 digits): asked before sending money and when the app is opened or returns from the background.
+  Five wrong tries lock it for 30 minutes (enforced by the server).
+- **Sign out everywhere** ends every session.
+See `docs/CUSTOMER_SECURITY.md` in bank-platform for the API and the limits.
+
+## Code layout
+`lib/api` (server calls), `lib/state` (app state), `lib/theme` (tokens and theme), `lib/ui` (screens), with bigger
+screens split into folders: `ui/aurora/` (backdrop, cards, charts, navigation), `ui/dashboard/` (Home pieces),
+`ui/security/` (lock screen, MPIN and two-factor dialogs). Run `dart format lib test` before committing.
+
 ## Safe by design
 - The sign-in token is kept in the platform's secure storage (Keychain, Keystore, encrypted storage), never in
   plain preferences or logs. Signing out works even with no connection.
@@ -53,9 +65,9 @@ To change the look, edit the tokens (`Aurora` in `tokens.dart`) and `buildTheme`
 - Server faults are shown as a plain message; technical detail never reaches the screen.
 
 ## Tests
-`flutter test` (65 tests: money formatting and parsing, the API client against a fake server, the screens including the
+`flutter test` (78 tests: money formatting and parsing, the API client against a fake server, the screens including the
 retry-safety above, the design system (contrast, theme switching and persistence, skeletons, empty states), the Home
-insights (greeting, balance line, weekly flow, relative time), the command palette, and that every tab fits without
+insights (greeting, balance line, weekly flow, relative time), the command palette, two-factor sign-in, the MPIN prompt and lock screen, and that every tab fits without
 overflow at four widths in both themes) and `flutter analyze` (clean).
 It has also been built for web and used against the real backend in a browser, in light and dark and at phone and
 desktop widths (Aurora redesign checked on Home, statement and the palette): sign in, accounts, statement, send, UPI QR, signed bank confirmation, balance update.

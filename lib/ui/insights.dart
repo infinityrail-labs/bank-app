@@ -16,15 +16,23 @@ String greeting(DateTime now) {
 String firstName(String? email) {
   if (email == null || email.isEmpty) return 'there';
   final local = email.split('@').first;
-  final word = local.split(RegExp(r'[._\-+0-9]')).firstWhere((p) => p.isNotEmpty, orElse: () => '');
+  final word = local
+      .split(RegExp(r'[._\-+0-9]'))
+      .firstWhere((p) => p.isNotEmpty, orElse: () => '');
   if (word.isEmpty) return 'there';
   return '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}';
 }
 
 /// The balance line: balance after each recent transaction, oldest first, ending at today's balance.
 /// [newestFirst] is a statement as the server sends it.
-List<double> balanceSeries(Account account, List<Txn> newestFirst, {int points = 24}) {
-  final recent = newestFirst.take(points).toList().reversed.map((t) => t.balanceAfterMinor.toDouble()).toList();
+List<double> balanceSeries(Account account, List<Txn> newestFirst,
+    {int points = 24}) {
+  final recent = newestFirst
+      .take(points)
+      .toList()
+      .reversed
+      .map((t) => t.balanceAfterMinor.toDouble())
+      .toList();
   final today = account.balanceMinor.toDouble();
   if (recent.isEmpty) return [today, today];
   if (recent.last != today) recent.add(today);
@@ -33,7 +41,8 @@ List<double> balanceSeries(Account account, List<Txn> newestFirst, {int points =
 
 /// Money in and out for each of the last [days] days (the last entry is today), in whole currency units.
 class Flow {
-  Flow(this.incoming, this.outgoing, this.labels, this.incomingMinor, this.outgoingMinor);
+  Flow(this.incoming, this.outgoing, this.labels, this.incomingMinor,
+      this.outgoingMinor);
 
   final List<double> incoming;
   final List<double> outgoing;
@@ -65,7 +74,10 @@ Flow weeklyFlow(List<Txn> txns, DateTime now, {int days = 7, int digits = 2}) {
     }
   }
   const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-  final labels = [for (var i = 0; i < days; i++) names[today.subtract(Duration(days: days - 1 - i)).weekday - 1]];
+  final labels = [
+    for (var i = 0; i < days; i++)
+      names[today.subtract(Duration(days: days - 1 - i)).weekday - 1]
+  ];
   return Flow(incoming, outgoing, labels, inMinor, outMinor);
 }
 
@@ -79,7 +91,20 @@ String relativeTime(DateTime when, DateTime now) {
   final daysAgo = today.difference(day).inDays;
   if (daysAgo == 0) return '${diff.inHours} h ago';
   if (daysAgo == 1) return 'Yesterday';
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ];
   return '${when.day} ${months[when.month - 1]}';
 }
 

@@ -39,7 +39,10 @@ class _AccountDetailPageState extends State<AccountDetailPage> {
       _error = null;
     });
     try {
-      final page = await context.read<AppState>().api.statement(widget.account.id, before: first ? null : _next);
+      final page = await context
+          .read<AppState>()
+          .api
+          .statement(widget.account.id, before: first ? null : _next);
       if (!mounted) return;
       setState(() {
         if (first) _items.clear();
@@ -64,7 +67,8 @@ class _AccountDetailPageState extends State<AccountDetailPage> {
     return '${d.year}-${two(d.month)}-${two(d.day)}';
   }
 
-  String _time(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  String _time(DateTime d) =>
+      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -80,37 +84,75 @@ class _AccountDetailPageState extends State<AccountDetailPage> {
       body: ListView(padding: pagePadding(context), children: [
         Constrained(
           maxWidth: 720,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             AccountCardFace(
               gradient: accountGradient(account.currency),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  const CardChip(),
-                  const Spacer(),
-                  if (account.isFrozen) const Padding(padding: EdgeInsets.only(right: Sp.x2), child: StatusChip('Frozen', tone: Tone.danger, icon: Icons.ac_unit)),
-                  Text(account.currency, style: text.labelLarge?.copyWith(color: Colors.white)),
-                ]),
-                const SizedBox(height: Sp.x6),
-                Text('Balance', style: text.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.85))),
-                const SizedBox(height: Sp.x1),
-                CountUpText(minor: account.balanceMinor, digits: account.digits, currency: account.currency, style: text.displaySmall?.copyWith(color: Colors.white)),
-                const SizedBox(height: Sp.x3),
-                Text('•••• •••• •••• ${account.id.substring(0, 4)}', style: text.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.85), letterSpacing: 2)),
-              ]),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      const CardChip(),
+                      const Spacer(),
+                      if (account.isFrozen)
+                        const Padding(
+                            padding: EdgeInsets.only(right: Sp.x2),
+                            child: StatusChip('Frozen',
+                                tone: Tone.danger, icon: Icons.ac_unit)),
+                      Text(account.currency,
+                          style:
+                              text.labelLarge?.copyWith(color: Colors.white)),
+                    ]),
+                    const SizedBox(height: Sp.x6),
+                    Text('Balance',
+                        style: text.bodySmall?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.85))),
+                    const SizedBox(height: Sp.x1),
+                    CountUpText(
+                        minor: account.balanceMinor,
+                        digits: account.digits,
+                        currency: account.currency,
+                        style:
+                            text.displaySmall?.copyWith(color: Colors.white)),
+                    const SizedBox(height: Sp.x3),
+                    Text('•••• •••• •••• ${account.id.substring(0, 4)}',
+                        style: text.bodySmall?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            letterSpacing: 2)),
+                  ]),
             ),
             if (account.isFrozen) ...[
               const SizedBox(height: Sp.x4),
-              Notice('This account is frozen. Money can arrive, but nothing can be sent.${account.frozenReason == null ? '' : ' Reason: ${account.frozenReason}'}', tone: Tone.warning),
+              Notice(
+                  'This account is frozen. Money can arrive, but nothing can be sent.${account.frozenReason == null ? '' : ' Reason: ${account.frozenReason}'}',
+                  tone: Tone.warning),
             ],
             const SizedBox(height: Sp.x6),
             const SectionHeader('Statement', subtitle: 'Most recent first'),
-            if (_error != null) ...[Notice(_error!), const SizedBox(height: Sp.x3)],
+            if (_error != null) ...[
+              Notice(_error!),
+              const SizedBox(height: Sp.x3)
+            ],
             if (_loading && _items.isEmpty)
-              const AppCard(child: Column(children: [Skeleton(height: 18), SizedBox(height: Sp.x4), Skeleton(height: 18), SizedBox(height: Sp.x4), Skeleton(height: 18)]))
+              const AppCard(
+                  child: Column(children: [
+                Skeleton(height: 18),
+                SizedBox(height: Sp.x4),
+                Skeleton(height: 18),
+                SizedBox(height: Sp.x4),
+                Skeleton(height: 18)
+              ]))
             else if (_items.isEmpty && _error == null)
-              const AppCard(child: EmptyState(icon: Icons.receipt_long_outlined, title: 'No transactions yet.', message: 'Money in and out of this account will show up here.')),
+              const AppCard(
+                  child: EmptyState(
+                      icon: Icons.receipt_long_outlined,
+                      title: 'No transactions yet.',
+                      message:
+                          'Money in and out of this account will show up here.')),
             for (final entry in groups.entries) ...[
-              Padding(padding: const EdgeInsets.only(top: Sp.x2, bottom: Sp.x2), child: Text(entry.key.toUpperCase(), style: text.labelSmall)),
+              Padding(
+                  padding: const EdgeInsets.only(top: Sp.x2, bottom: Sp.x2),
+                  child: Text(entry.key.toUpperCase(), style: text.labelSmall)),
               AppCard(
                 padding: EdgeInsets.zero,
                 child: Column(children: [
@@ -119,14 +161,23 @@ class _AccountDetailPageState extends State<AccountDetailPage> {
                     TxnRow(
                       txn: entry.value[i],
                       account: account,
-                      subtitle: '${_time(entry.value[i].createdAt)}   Balance ${formatMinor(entry.value[i].balanceAfterMinor, account.digits, currency: account.currency, showCurrency: false)}',
+                      subtitle:
+                          '${_time(entry.value[i].createdAt)}   Balance ${formatMinor(entry.value[i].balanceAfterMinor, account.digits, currency: account.currency, showCurrency: false)}',
                     ),
                   ],
                 ]),
               ),
             ],
-            if (_loading && _items.isNotEmpty) const Padding(padding: EdgeInsets.all(Sp.x4), child: Center(child: CircularProgressIndicator())),
-            if (_next != null && !_loading) Padding(padding: const EdgeInsets.only(top: Sp.x4), child: Center(child: OutlinedButton(onPressed: _load, child: const Text('Load older')))),
+            if (_loading && _items.isNotEmpty)
+              const Padding(
+                  padding: EdgeInsets.all(Sp.x4),
+                  child: Center(child: CircularProgressIndicator())),
+            if (_next != null && !_loading)
+              Padding(
+                  padding: const EdgeInsets.only(top: Sp.x4),
+                  child: Center(
+                      child: OutlinedButton(
+                          onPressed: _load, child: const Text('Load older')))),
           ]),
         ),
       ]),

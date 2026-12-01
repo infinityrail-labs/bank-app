@@ -14,7 +14,8 @@ abstract class TokenStore {
 }
 
 class SecureTokenStore implements TokenStore {
-  SecureTokenStore([FlutterSecureStorage? storage]) : _storage = storage ?? const FlutterSecureStorage();
+  SecureTokenStore([FlutterSecureStorage? storage])
+      : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'bank_session_token';
   final FlutterSecureStorage _storage;
@@ -60,16 +61,21 @@ class PrefsSettingsStore implements SettingsStore {
   static const _key = 'bank_server_url';
 
   @override
-  Future<String?> baseUrl() async => (await SharedPreferences.getInstance()).getString(_key);
+  Future<String?> baseUrl() async =>
+      (await SharedPreferences.getInstance()).getString(_key);
 
   @override
-  Future<void> setBaseUrl(String url) async => (await SharedPreferences.getInstance()).setString(_key, url);
+  Future<void> setBaseUrl(String url) async =>
+      (await SharedPreferences.getInstance()).setString(_key, url);
 
   @override
-  Future<String?> themeMode() async => (await SharedPreferences.getInstance()).getString('bank_theme_mode');
+  Future<String?> themeMode() async =>
+      (await SharedPreferences.getInstance()).getString('bank_theme_mode');
 
   @override
-  Future<void> setThemeMode(String mode) async => (await SharedPreferences.getInstance()).setString('bank_theme_mode', mode);
+  Future<void> setThemeMode(String mode) async =>
+      (await SharedPreferences.getInstance())
+          .setString('bank_theme_mode', mode);
 }
 
 class MemorySettingsStore implements SettingsStore {
