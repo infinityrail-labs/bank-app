@@ -84,3 +84,6 @@ desktop widths (Aurora redesign checked on Home, statement and the palette): sig
 - Sending to someone else needs their full account id; a real product would add payee names or phone/UPI aliases.
 - Customer-facing sign-up here is the direct-to-customer path. A client company's own app should call ITS server,
   which calls the platform API with its key (see `docs/INTEGRATION.md` in bank-platform); never put an API key in an app.
+
+## License
+MIT. See [LICENSE](LICENSE).
