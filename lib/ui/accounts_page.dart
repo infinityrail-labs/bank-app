@@ -27,12 +27,32 @@ class _AccountDetailPageState extends State<AccountDetailPage> {
   final List<Txn> _items = [];
   int? _next;
   bool _loading = true;
+  bool _saving = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
     _load(first: true);
+  }
+
+  /// Download the statement as a PDF and say where it went (or why it did not).
+  Future<void> _download() async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
+    String message;
+    try {
+      final where =
+          await context.read<AppState>().downloadStatement(widget.account);
+      message = 'Statement saved: $where';
+    } on ApiException catch (e) {
+      message = e.message;
+    } on StateError catch (e) {
+      message = e.message;
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _load({bool first = false}) async {
@@ -130,7 +150,21 @@ class _AccountDetailPageState extends State<AccountDetailPage> {
                   tone: Tone.warning),
             ],
             const SizedBox(height: Sp.x6),
-            const SectionHeader('Statement', subtitle: 'Most recent first'),
+            Row(children: [
+              const Expanded(
+                  child: SectionHeader('Statement',
+                      subtitle: 'Most recent first')),
+              TextButton.icon(
+                  key: const Key('download-statement'),
+                  onPressed: _saving ? null : _download,
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.picture_as_pdf_outlined),
+                  label: const Text('PDF')),
+            ]),
             if (_error != null) ...[
               Notice(_error!),
               const SizedBox(height: Sp.x3)

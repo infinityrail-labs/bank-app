@@ -45,6 +45,19 @@ class FakeBank {
   int mpinWrongTries = 0;
   bool loggedOutEverywhere = false;
 
+  // Statement PDF
+  bool statementPdfFails = false;
+  final List<int> statementPdfBytes = [
+    37,
+    80,
+    68,
+    70,
+    45,
+    49,
+    46,
+    52
+  ]; // "%PDF-1.4"
+
   // Forgot password
   String resetCode = '654321';
   int resetWrongTries = 0;
@@ -83,6 +96,16 @@ class FakeBank {
             return json({'error': 'wrong or expired code'}, 401);
           }
           return http.Response('', 204);
+        }
+        if (path.endsWith('/statement.pdf')) {
+          if (request.headers['Authorization'] != 'Bearer tok-123') {
+            return json({'error': 'login required'}, 401);
+          }
+          if (statementPdfFails) {
+            return json({'error': 'account not found'}, 404);
+          }
+          return http.Response.bytes(statementPdfBytes, 200,
+              headers: {'content-type': 'application/pdf'});
         }
         if (path == '/auth/logout') return http.Response('', 204);
         if (request.headers['Authorization'] != 'Bearer tok-123') {

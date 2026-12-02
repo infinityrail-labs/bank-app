@@ -68,7 +68,7 @@ The developer handbook (`developer/04-app-walkthrough.md`) and the customer tuto
 - Server faults are shown as a plain message; technical detail never reaches the screen.
 
 ## Tests
-`flutter test` (88 tests: money formatting and parsing, the API client against a fake server, the screens including the
+`flutter test` (93 tests: money formatting and parsing, the API client against a fake server, the screens including the
 retry-safety above, the design system (contrast, theme switching and persistence, skeletons, empty states), the Home
 insights (greeting, balance line, weekly flow, relative time), the command palette, two-factor sign-in, the MPIN prompt and lock screen, and that every tab fits without
 overflow at four widths in both themes) and `flutter analyze` (clean).
@@ -80,6 +80,7 @@ desktop widths (Aurora redesign checked on Home, statement and the palette): sig
   settings are in place (internet permission and "may open UPI apps" on Android and iOS, network entitlement on
   macOS) and the Dart code is platform-neutral, but build and try each one before release.
 - Opening a UPI app (`upi://` link) needs a real phone with a UPI app installed.
+- **PDF statements:** each account page has a PDF button that downloads the bank's statement (`GET /accounts/{id}/statement.pdf`) and saves it with the `file_saver` package (a browser download on the web, the system's save on phones and computers). Tested against a fake bank and a fake saver; the actual saving was not tried on a real device. It is a copy of the ledger, not a certified bank statement.
 - **Fingerprint or face unlock** is built (`local_auth`; off by default, in Settings > Security). It only opens the app's lock screen faster: sending money still asks for the MPIN and the server still checks it. It was tested with a fake sensor and compiles for Android (`USE_BIOMETRIC`, a `FlutterFragmentActivity`) and iOS (`NSFaceIDUsageDescription`), but has **not** been tried on a real phone. No push notifications or certificate pinning yet. Forgot-password works through an emailed code (the server needs `NOTIFY_URL` to send real email); SMS codes are not built.
 - Sending to someone else needs their full account id; a real product would add payee names or phone/UPI aliases.
 - Customer-facing sign-up here is the direct-to-customer path. A client company's own app should call ITS server,

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'api/bank_api.dart';
 import 'security/biometrics.dart';
 import 'state/app_state.dart';
+import 'storage/statement_saver.dart';
 import 'storage/stores.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_controller.dart';
@@ -18,7 +19,8 @@ void main() {
       api: BankApi(baseUrl: defaultBaseUrl()),
       tokens: SecureTokenStore(),
       settings: settings,
-      biometrics: LocalAuthBiometrics())
+      biometrics: LocalAuthBiometrics(),
+      statements: const FileSaverStatementSaver())
     ..boot();
   runApp(BankApp(
       state: state, themeController: ThemeController(settings)..load()));

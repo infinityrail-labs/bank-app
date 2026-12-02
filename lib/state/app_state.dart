@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import '../api/bank_api.dart';
 import '../security/biometrics.dart';
+import '../storage/statement_saver.dart';
 import '../storage/stores.dart';
 
 /// The address of the bank server. Set it at build time with
@@ -28,7 +29,11 @@ class AppState extends ChangeNotifier {
       {required this.api,
       required this.tokens,
       required this.settings,
-      this.biometrics = const NoBiometrics()});
+      this.biometrics = const NoBiometrics(),
+      this.statements = const NoStatementSaver()});
+
+  /// Where statement PDFs are saved.
+  final StatementSaver statements;
 
   /// Fingerprint / face unlock for the lock screen (never replaces the MPIN at the bank).
   final Biometrics biometrics;
@@ -171,6 +176,18 @@ class AppState extends ChangeNotifier {
     await api.verifyMpin(mpin);
     locked = false;
     notifyListeners();
+  }
+
+  /// Download an account's statement as a PDF and save it. Returns where it was saved. Throws [ApiException] if the bank
+  /// refuses, or [StateError] with a readable message if this device cannot save files or the person cancelled.
+  Future<String> downloadStatement(Account account) async {
+    final bytes = await api.statementPdf(account.id);
+    final name = 'statement-${account.currency}-${account.id.substring(0, 8)}';
+    final saved = await statements.savePdf(name, bytes);
+    if (saved == null) {
+      throw StateError('The statement could not be saved on this device.');
+    }
+    return saved;
   }
 
   /// Open the lock screen with a fingerprint or face instead of typing the MPIN. Returns false if it was not

@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -373,6 +374,36 @@ class BankApi {
         .map(Txn.fromJson)
         .toList();
     return StatementPage(list, (data['next_before'] as num?)?.toInt());
+  }
+
+  /// The statement as a PDF file (the latest transactions, up to 200). Throws [ApiException] like every other call.
+  Future<Uint8List> statementPdf(String accountId, {int limit = 200}) async {
+    final request = http.Request(
+        'GET', _uri('/accounts/$accountId/statement.pdf?limit=$limit'));
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    http.Response response;
+    try {
+      response = await http.Response.fromStream(
+          await _http.send(request).timeout(timeout));
+    } on TimeoutException {
+      throw ApiException(0,
+          'The bank did not answer in time. Check your connection and try again.');
+    } on Object {
+      throw ApiException(
+          0, 'Could not reach the bank. Check your connection and try again.');
+    }
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return response.bodyBytes;
+    }
+    String? message;
+    try {
+      final data = jsonDecode(response.body);
+      if (data is Map) message = data['error'] as String?;
+    } on FormatException {
+      message = null;
+    }
+    throw ApiException(
+        response.statusCode, _friendly(response.statusCode, message));
   }
 
   // ---- moving money ----
