@@ -28,7 +28,9 @@ jobs:
       - run: flutter build linux --release
 
   windows:
-    runs-on: windows-latest
+    # Visual Studio 2022 on purpose: the local_auth_windows plugin uses the /await compiler flag, which the newest
+    # Visual Studio (18) removed. Move to windows-latest when the plugin stops using it.
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
