@@ -9,6 +9,7 @@ import 'fake_bank.dart';
 import 'widget_test.dart' show pumpApp, pumpPage;
 
 void main() {
+  forgotPasswordTests();
   group('two-factor sign-in', () {
     testWidgets(
         'a right password then a right code signs in; nothing is saved before the code',
@@ -263,5 +264,66 @@ void main() {
     expect(await api.loginTwoFactor(step.mfaToken!, '123456'), 'tok-123');
     bank.twoFactorOn = false;
     expect((await api.loginStep('asha@example.com', 'x')).token, 'tok-123');
+  });
+}
+
+void forgotPasswordTests() {
+  group('forgot password', () {
+    testWidgets('ask for a code, type it with a new password, then sign in',
+        (tester) async {
+      final s = await signedInState(signedIn: false);
+      await pumpApp(tester, s.state);
+
+      await tester.tap(find.byKey(const Key('forgot-password')));
+      await tester.pumpAndSettle();
+      expect(find.text('Reset your password'), findsOneWidget);
+
+      await tester.enterText(
+          find.byKey(const Key('reset-email')), 'ramu@example.com');
+      await tester.tap(find.widgetWithText(FilledButton, 'Send code'));
+      await tester.pumpAndSettle();
+      expect(find.text('Check your email'), findsOneWidget);
+      expect(
+          s.bank.requests
+              .any((r) => r.url.path == '/auth/password-reset/request'),
+          isTrue);
+
+      // A wrong code shows the bank's message and changes nothing.
+      await tester.enterText(find.byKey(const Key('reset-code')), '000000');
+      await tester.enterText(
+          find.byKey(const Key('reset-password')), 'a brand new passphrase');
+      await tester.tap(find.widgetWithText(FilledButton, 'Change password'));
+      await tester.pumpAndSettle();
+      expect(find.text('Wrong or expired code'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('reset-code')), '654321');
+      await tester.tap(find.widgetWithText(FilledButton, 'Change password'));
+      await tester.pumpAndSettle();
+      expect(find.text('Password changed'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Back to sign in'));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
+    });
+
+    testWidgets('a short new password is refused before anything is sent',
+        (tester) async {
+      final s = await signedInState(signedIn: false);
+      await pumpApp(tester, s.state);
+      await tester.tap(find.byKey(const Key('forgot-password')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.byKey(const Key('reset-email')), 'ramu@example.com');
+      await tester.tap(find.widgetWithText(FilledButton, 'Send code'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('reset-code')), '654321');
+      await tester.enterText(find.byKey(const Key('reset-password')), 'short');
+      await tester.tap(find.widgetWithText(FilledButton, 'Change password'));
+      await tester.pumpAndSettle();
+      expect(find.text('Use at least 12 characters'), findsOneWidget);
+      expect(
+          s.bank.requests
+              .any((r) => r.url.path == '/auth/password-reset/confirm'),
+          isFalse);
+    });
   });
 }

@@ -68,7 +68,7 @@ The developer handbook (`developer/04-app-walkthrough.md`) and the customer tuto
 - Server faults are shown as a plain message; technical detail never reaches the screen.
 
 ## Tests
-`flutter test` (78 tests: money formatting and parsing, the API client against a fake server, the screens including the
+`flutter test` (80 tests: money formatting and parsing, the API client against a fake server, the screens including the
 retry-safety above, the design system (contrast, theme switching and persistence, skeletons, empty states), the Home
 insights (greeting, balance line, weekly flow, relative time), the command palette, two-factor sign-in, the MPIN prompt and lock screen, and that every tab fits without
 overflow at four widths in both themes) and `flutter analyze` (clean).
@@ -76,11 +76,11 @@ It has also been built for web and used against the real backend in a browser, i
 desktop widths (Aurora redesign checked on Home, statement and the palette): sign in, accounts, statement, send, UPI QR, signed bank confirmation, balance update.
 
 ## Not done / not verified here
-- Android, iOS, macOS, Windows and Linux builds were NOT built on this machine (no SDKs/toolchains). The platform
+- The Android release APK was built (`flutter build apk --release`, about 54 MB) but is signed with the **debug key**, so it is for testing only; add your own upload key before any store. It was not run on a phone here. iOS, macOS, Windows and Linux builds were NOT built on this machine (no SDKs/toolchains). The platform
   settings are in place (internet permission and "may open UPI apps" on Android and iOS, network entitlement on
   macOS) and the Dart code is platform-neutral, but build and try each one before release.
 - Opening a UPI app (`upi://` link) needs a real phone with a UPI app installed.
-- No biometric unlock, push notifications, or certificate pinning yet. No password reset (the backend has none yet).
+- No biometric unlock, push notifications, or certificate pinning yet. Forgot-password works through an emailed code (the server needs `NOTIFY_URL` to send real email); SMS codes are not built.
 - Sending to someone else needs their full account id; a real product would add payee names or phone/UPI aliases.
 - Customer-facing sign-up here is the direct-to-customer path. A client company's own app should call ITS server,
   which calls the platform API with its key (see `docs/INTEGRATION.md` in bank-platform); never put an API key in an app.

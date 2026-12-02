@@ -302,6 +302,16 @@ class BankApi {
     return data['token'] as String;
   }
 
+  /// Forgot password, step 1: ask for a code by email. The bank answers the same whether or not the email is known.
+  Future<void> requestPasswordReset(String email) =>
+      _call('POST', '/auth/password-reset/request', body: {'email': email});
+
+  /// Forgot password, step 2: the emailed code plus the new password. Every old session ends.
+  Future<void> confirmPasswordReset(
+          String email, String code, String newPassword) =>
+      _call('POST', '/auth/password-reset/confirm',
+          body: {'email': email, 'code': code, 'new_password': newPassword});
+
   Future<void> logout() =>
       _call('POST', '/auth/logout', body: <String, dynamic>{});
 

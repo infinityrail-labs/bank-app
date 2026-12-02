@@ -45,6 +45,10 @@ class FakeBank {
   int mpinWrongTries = 0;
   bool loggedOutEverywhere = false;
 
+  // Forgot password
+  String resetCode = '654321';
+  int resetWrongTries = 0;
+
   http.Client get client => MockClient((request) async {
         requests.add(request);
         final path = request.url.path;
@@ -69,6 +73,16 @@ class FakeBank {
         }
         if (path == '/auth/register') {
           return json({'id': 'u1', 'email': body()['email']}, 201);
+        }
+        if (path == '/auth/password-reset/request') {
+          return http.Response('', 202);
+        }
+        if (path == '/auth/password-reset/confirm') {
+          if (body()['code'] != resetCode) {
+            resetWrongTries++;
+            return json({'error': 'wrong or expired code'}, 401);
+          }
+          return http.Response('', 204);
         }
         if (path == '/auth/logout') return http.Response('', 204);
         if (request.headers['Authorization'] != 'Bearer tok-123') {

@@ -8,6 +8,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../theme/theme_controller.dart';
 import '../theme/tokens.dart';
+import 'security/forgot_password.dart';
 import 'widgets.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -226,7 +227,19 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ]),
       ),
-      const SizedBox(height: Sp.x6),
+      if (!_registering)
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            key: const Key('forgot-password'),
+            onPressed: _busy
+                ? null
+                : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => ForgotPasswordPage(email: _email.text))),
+            child: const Text('Forgot password?'),
+          ),
+        ),
+      const SizedBox(height: Sp.x4),
       FilledButton(
         onPressed: _busy ? null : _submit,
         child: _busy
