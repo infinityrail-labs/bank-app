@@ -56,6 +56,20 @@ class SecurityCard extends StatelessWidget {
                   onPressed: () => showSetMpinDialog(context),
                   child: Text(s.mpinSet ? 'Change' : 'Set up')),
         ),
+        if (state.biometricsAvailable && (s?.mpinSet ?? false)) ...[
+          const Divider(),
+          SettingRow(
+            icon: Icons.fingerprint,
+            title: 'Fingerprint or face unlock',
+            subtitle: state.biometricUnlockOn
+                ? 'On: opens the app. Sending money still asks for your MPIN'
+                : 'Off: open the app with your MPIN only',
+            action: Switch(
+                key: const Key('biometric-toggle'),
+                value: state.biometricUnlockOn,
+                onChanged: (on) => state.setBiometricUnlock(on)),
+          ),
+        ],
         const Divider(),
         SettingRow(
           icon: Icons.devices_other_outlined,

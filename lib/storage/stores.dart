@@ -55,6 +55,10 @@ abstract class SettingsStore {
   Future<void> setBaseUrl(String url);
   Future<String?> themeMode();
   Future<void> setThemeMode(String mode);
+
+  /// Has the person chosen fingerprint/face unlock? (Only ever true after they passed it once.)
+  Future<bool> biometricUnlock();
+  Future<void> setBiometricUnlock(bool on);
 }
 
 class PrefsSettingsStore implements SettingsStore {
@@ -76,6 +80,17 @@ class PrefsSettingsStore implements SettingsStore {
   Future<void> setThemeMode(String mode) async =>
       (await SharedPreferences.getInstance())
           .setString('bank_theme_mode', mode);
+
+  @override
+  Future<bool> biometricUnlock() async =>
+      (await SharedPreferences.getInstance())
+          .getBool('bank_biometric_unlock') ??
+      false;
+
+  @override
+  Future<void> setBiometricUnlock(bool on) async =>
+      (await SharedPreferences.getInstance())
+          .setBool('bank_biometric_unlock', on);
 }
 
 class MemorySettingsStore implements SettingsStore {
@@ -93,4 +108,12 @@ class MemorySettingsStore implements SettingsStore {
 
   @override
   Future<void> setThemeMode(String mode) async => _theme = mode;
+
+  bool _biometric = false;
+
+  @override
+  Future<bool> biometricUnlock() async => _biometric;
+
+  @override
+  Future<void> setBiometricUnlock(bool on) async => _biometric = on;
 }

@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../api/bank_api.dart';
+import '../security/biometrics.dart';
 import '../storage/stores.dart';
 
 /// The address of the bank server. Set it at build time with
@@ -23,7 +24,16 @@ String defaultBaseUrl() {
 }
 
 class AppState extends ChangeNotifier {
-  AppState({required this.api, required this.tokens, required this.settings});
+  AppState(
+      {required this.api,
+      required this.tokens,
+      required this.settings,
+      this.biometrics = const NoBiometrics()});
+
+  /// Fingerprint / face unlock for the lock screen (never replaces the MPIN at the bank).
+  final Biometrics biometrics;
+  bool biometricsAvailable = false;
+  bool biometricUnlockOn = false;
 
   final BankApi api;
   final TokenStore tokens;
@@ -76,6 +86,8 @@ class AppState extends ChangeNotifier {
     final saved = await settings.baseUrl();
     if (saved != null && saved.isNotEmpty) api.baseUrl = saved;
     api.token = await tokens.read();
+    biometricsAvailable = await biometrics.available();
+    biometricUnlockOn = biometricsAvailable && await settings.biometricUnlock();
     if (api.token != null) {
       try {
         email = await api.myEmail();
@@ -161,6 +173,32 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Open the lock screen with a fingerprint or face instead of typing the MPIN. Returns false if it was not
+  /// offered, was cancelled or did not match; the MPIN always still works. Sending money asks for the MPIN anyway.
+  Future<bool> unlockWithBiometrics() async {
+    if (!locked || !biometricUnlockOn) return false;
+    if (!await biometrics.authenticate('Unlock the app')) return false;
+    locked = false;
+    notifyListeners();
+    return true;
+  }
+
+  /// Turn fingerprint / face unlock on or off. Turning it on needs a passing check first, so it is never on by
+  /// accident, and needs an MPIN (without one there is no lock screen to speed up).
+  Future<bool> setBiometricUnlock(bool on) async {
+    if (on) {
+      if (!biometricsAvailable || !(security?.mpinSet ?? false)) return false;
+      if (!await biometrics
+          .authenticate('Turn on fingerprint or face unlock')) {
+        return false;
+      }
+    }
+    await settings.setBiometricUnlock(on);
+    biometricUnlockOn = on;
+    notifyListeners();
+    return true;
+  }
+
   Future<void> signOutEverywhere() async {
     await api.logoutEverywhere();
     await _forget();
@@ -189,6 +227,8 @@ class AppState extends ChangeNotifier {
     history = const {};
     security = null;
     locked = false;
+    biometricUnlockOn = false;
+    await settings.setBiometricUnlock(false);
     await tokens.clear();
   }
 

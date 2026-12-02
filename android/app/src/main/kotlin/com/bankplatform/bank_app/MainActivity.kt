@@ -1,5 +1,6 @@
 package com.bankplatform.bank_app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FlutterFragmentActivity (not FlutterActivity): the fingerprint / face prompt needs it.
+class MainActivity : FlutterFragmentActivity()

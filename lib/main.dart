@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'api/bank_api.dart';
+import 'security/biometrics.dart';
 import 'state/app_state.dart';
 import 'storage/stores.dart';
 import 'theme/app_theme.dart';
@@ -16,7 +17,8 @@ void main() {
   final state = AppState(
       api: BankApi(baseUrl: defaultBaseUrl()),
       tokens: SecureTokenStore(),
-      settings: settings)
+      settings: settings,
+      biometrics: LocalAuthBiometrics())
     ..boot();
   runApp(BankApp(
       state: state, themeController: ThemeController(settings)..load()));

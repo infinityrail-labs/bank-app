@@ -26,6 +26,22 @@ class _LockScreenState extends State<LockScreen> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    // Offer the fingerprint or face check once, as soon as the lock screen appears. Cancelling just leaves the
+    // MPIN box, which always works.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _biometric();
+    });
+  }
+
+  Future<void> _biometric() async {
+    final state = context.read<AppState>();
+    if (!state.biometricUnlockOn) return;
+    await state.unlockWithBiometrics();
+  }
+
+  @override
   void dispose() {
     _pin.dispose();
     super.dispose();
@@ -93,6 +109,14 @@ class _LockScreenState extends State<LockScreen> {
                                 child:
                                     CircularProgressIndicator(strokeWidth: 2))
                             : const Text('Unlock')),
+                    if (state.biometricUnlockOn) ...[
+                      const SizedBox(height: Sp.x2),
+                      OutlinedButton.icon(
+                          key: const Key('lock-biometric'),
+                          onPressed: _busy ? null : _biometric,
+                          icon: const Icon(Icons.fingerprint),
+                          label: const Text('Use fingerprint or face')),
+                    ],
                     const SizedBox(height: Sp.x2),
                     TextButton(
                         onPressed: () => state.signOut(),

@@ -1,0 +1,7 @@
+# Copy to android/key.properties and fill in. NEVER commit the real file or your .jks.
+# Make a key once (keep it and its passwords somewhere safe: losing it means you can never update the app):
+#   keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+storeFile=/home/you/upload-keystore.jks
+storePassword=change-me
+keyAlias=upload
+keyPassword=change-me
