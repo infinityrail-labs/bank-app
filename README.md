@@ -76,7 +76,7 @@ It has also been built for web and used against the real backend in a browser, i
 desktop widths (Aurora redesign checked on Home, statement and the palette): sign in, accounts, statement, send, UPI QR, signed bank confirmation, balance update.
 
 ## Not done / not verified here
-- **Builds made on this machine:** web, the Android release APK (about 55 MB) and a Linux desktop release. The APK is signed with the **debug key** until you add your own: copy `android/key.properties.example` to `android/key.properties` (never commit it or your `.jks`) and the release build uses it. Neither the APK nor the Linux build was run on a real phone or desktop session here. iOS, macOS and Windows were **not** built (no Apple or Windows toolchain). The platform
+- **Builds:** CI builds the app on every push for Android (release APK), Linux, Windows, macOS and iOS (`--no-codesign`); see `.github/workflows/platforms.yml`. That proves it compiles, not that it runs. Locally I also built web, the APK (about 55 MB) and Linux. The APK is signed with the **debug key** until you add your own: copy `android/key.properties.example` to `android/key.properties` (never commit it or your `.jks`). Nothing was run on a real phone or desktop session, and iOS/macOS builds are unsigned (an Apple developer account is needed to sign). Windows builds on Visual Studio 2022 because `local_auth_windows` uses a compiler flag the newest Visual Studio removed.
   settings are in place (internet permission and "may open UPI apps" on Android and iOS, network entitlement on
   macOS) and the Dart code is platform-neutral, but build and try each one before release.
 - Opening a UPI app (`upi://` link) needs a real phone with a UPI app installed.
