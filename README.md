@@ -87,3 +87,6 @@ desktop widths (Aurora redesign checked on Home, statement and the palette): sig
 
 ## License
 MIT. See [LICENSE](LICENSE).
+
+## Contributing and security
+See [CONTRIBUTING.md](CONTRIBUTING.md) to help, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. License: [MIT](LICENSE).
